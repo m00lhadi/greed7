@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>لوحة أنشطة تمايز تفاعلية</title>
+<style>
+  :root{
+    --bg:#f7f8fb; --card:#ffffff; --accent:#1f7a8c; --accent-2:#ff7a59;
+    --muted:#666;
+  }
+  html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,"Helvetica Neue",Arial; background:var(--bg); color:#222; direction:rtl}
+  .wrap{max-width:1100px;margin:24px auto;padding:18px;}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:0;color:var(--muted);font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(10,10,20,0.06);cursor:pointer;transition:transform .12s}
+  .card:hover{transform:translateY(-6px)}
+  .card h3{margin:0 0 8px 0;font-size:16px;color:var(--accent)}
+  .card p{margin:0;color:var(--muted);font-size:13px}
+  .footer{margin-top:16px;color:var(--muted);font-size:13px}
+  /* Modal */
+  .modal-back{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
+  .modal{background:var(--card);width:100%;max-width:980px;border-radius:12px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+  .modal header{display:flex;justify-content:space-between;align-items:center}
+  .close-btn{background:transparent;border:0;font-size:20px;cursor:pointer;color:var(--muted)}
+  /* activity layout */
+  .activity-row{display:grid;grid-template-columns:1fr 360px;gap:12px;margin-top:12px}
+  @media (max-width:900px){.activity-row{grid-template-columns:1fr}}
+  .panel{background:#fbfdff;border:1px solid #eef4f6;border-radius:10px;padding:10px}
+  .editable{min-height:220px;padding:10px;border-radius:8px;background:white;border:1px dashed #e6eef0;overflow:auto}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  button.btn{background:var(--accent);color:white;border:0;padding:8px 10px;border-radius:8px;cursor:pointer}
+  button.ghost{background:transparent;color:var(--accent);border:1px solid #d9eef0}
+  .muted{color:var(--muted);font-size:13px}
+  .draw-canvas{border-radius:8px;background:white;display:block;width:100%;height:360px}
+  .small{font-size:13px;padding:6px 8px}
+  .uploads-list{font-size:13px;margin-top:8px}
+  .download-link{display:inline-block;margin-top:8px}
+  .center{display:flex;gap:8px;align-items:center}
+  .rec-indicator{width:10px;height:10px;border-radius:50%;background:grey;display:inline-block;margin-left:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>أنشطة تمايز تفاعلية (بدون أسئلة من الدرس)</h1>
+      <p>اختر النشاط الذي تريده — كل نشاط يحتوي على أدوات تفاعلية لإنشاء مخرجات قابلة للحفظ أو الطباعة.</p>
+    </div>
+  </header>
+
+  <div class="grid" id="choiceGrid">
+    <div class="card" data-activity="1">
+      <h3>✏️ محرّر نص تعبيری</h3>
+      <p>كتابة فقرة، سطور، أو سيناريو قصير — مع أدوات تنسيق بسيطة وتنزيل الملف كنص.</p>
+    </div>
+
+    <div class="card" data-activity="2">
+      <h3>🧠 خريطة ذهنية / رسم</h3>
+      <p>مساحة رسم تتيح رسم خرائط ذهنية بسيطة، عقد، وصلات. يمكن تصديرها كصورة.</p>
+    </div>
+
+    <div class="card" data-activity="3">
+      <h3>🎙 تسجيل صوتي</h3>
+      <p>سجل فكرة أو شرحًا صوتيًا قصيرًا (ملف .webm) لتنزيله أو إرساله.</p>
+    </div>
+
+    <div class="card" data-activity="4">
+      <h3>📁 رفع ملف / تسليم</h3>
+      <p>رفع واجبات/ملفات (صيغ متعددة) مع قائمة تعرض الملفات المرفوعة.</p>
+    </div>
+
+    <div class="card" data-activity="5">
+      <h3>🖨️ صفحة للطباعة</h3>
+      <p>انشئ صفحة جاهزة للطباعة (خريطة، نص، نشاط) ثم اطبعها مباشرة من المتصفح.</p>
+    </div>
+
+    <div class="card" data-activity="6">
+      <h3>🧩 لوحة خيارات (Choice Board)</h3>
+      <p>لوحة أنشطة قصيرة يمكن للطالب اختيار 3 أنشطة منها وتنفيذها (اختيارات متنوعة).</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    تلميح: كل نافذة نشاط تحتوي أزرار حفظ/تنزيل. يمكنك استخدامها في الصف أو إرسال الملفات إلى المعلم.
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-back" id="modalBack" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" id="modal">
+    <header>
+      <div>
+        <h2 id="modalTitle">عنوان النشاط</h2>
+        <div class="muted" id="modalSubtitle">شرح مختصر</div>
+      </div>
+      <div>
+        <button class="close-btn" id="closeModal" title="إغلاق">✕</button>
+      </div>
+    </header>
+
+    <div id="modalContent">
+      <!-- dynamic content -->
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- عناصر DOM ---------- */
+const grid = document.getElementById('choiceGrid');
+const modalBack = document.getElementById('modalBack');
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modalTitle');
+const modalSubtitle = document.getElementById('modalSubtitle');
+const modalContent = document.getElementById('modalContent');
+const closeModal = document.getElementById('closeModal');
+
+grid.addEventListener('click', (e)=>{
+  const card = e.target.closest('.card');
+  if(!card) return;
+  const id = card.dataset.activity;
+  openActivity(id);
+});
+
+closeModal.addEventListener('click', ()=> closeActivity());
+modalBack.addEventListener('click', (e)=>{ if(e.target===modalBack) closeActivity(); });
+
+function openActivity(id){
+  modalBack.style.display='flex';
+  // populate modal based on id
+  if(id==='1') activityEditor();
+  else if(id==='2') activityDraw();
+  else if(id==='3') activityRecord();
+  else if(id==='4') activityUpload();
+  else if(id==='5') activityPrintable();
+  else if(id==='6') activityChoiceBoard();
+}
+
+/* ---------- Activity 1: محرّر نص ---------- */
+function activityEditor(){
+  modalTitle.textContent='محرّر نص تعبيرـي';
+  modalSubtitle.textContent='اكتب فقرة أو سيناريو قصير - يمكنك حفظ النص كملف نصي أو نسخه.';
+  modalContent.innerHTML = `
+    <div class="activity-row">
+      <div>
+        <div class="toolbar">
+          <button class="btn small" id="boldBtn">عريض</button>
+          <button class="btn small" id="italicBtn">مائل</button>
+          <button class="ghost small" id="clearText">مسح</button>
+        </div>
+        <div id="editor" class="editable" contenteditable="true" dir="rtl" spellcheck="true" placeholder="اكتب هنا..."></div>
+        <div style="margin-top:10px">
+          <button class="btn" id="downloadText">تحميل كملف نصي</button>
+          <button class="ghost" id="copyText">نسخ</button>
+        </div>
+      </div>
+      <aside class="panel">
+        <div><strong>إرشادات النشاط</strong></div>
+        <p class="muted">ادعُ الطلاب لكتابة فقرة إبداعية أو تلخيص تجربة شخصية، أو إنشاء سيناريو حوار قصير. شجّعهم على استخدام جمل وصفية.</p>
+        <div style="margin-top:8px"><strong>نصيحة:</strong> اطلب من المتفوقين إضافة عنوان وصورة مرفقة.</div>
+      </aside>
+    </div>
+  `;
+
+  // handlers
+  document.getElementById('boldBtn').onclick = ()=> document.execCommand('bold');
+  document.getElementById('italicBtn').onclick = ()=> document.execCommand('italic');
+  document.getElementById('clearText').onclick = ()=> { document.getElementById('editor').innerHTML=''; };
+  document.getElementById('copyText').onclick = ()=> {
+    const text = document.getElementById('editor').innerText;
+    navigator.clipboard?.writeText(text).then(()=> alert('تم النسخ إلى الحافظة'));
+  };
+  document.getElementById('downloadText').onclick = ()=>{
+    const content = document.getElementById('editor').innerText;
+    const blob = new Blob([content], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'نص-نشاط.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+}
+
+/* ---------- Activity 2: رسم / خريطة ذهنية ---------- */
+function activityDraw(){
+  modalTitle.textContent='خريطة ذهنية / مساحة رسم';
+  modalSubtitle.textContent='ارسم، أنشئ عقد، أو خطّ أفكارك. يمكنك تنزيل الرسم كصورة.';
+  modalContent.innerHTML = `
+    <div class="activity-row">
+      <div>
+        <div class="toolbar">
+          <button class="btn small" id="addNode">إضافة عقدة</button>
+          <button class="ghost small" id="clearCanvas">مسح</button>
+          <button class="btn small" id="exportPNG">تنزيل كصورة</button>
+        </div>
+        <canvas id="drawCanvas" class="draw-canvas"></canvas>
+      </div>
+      <aside class="panel">
+        <div><strong>إرشادات النشاط</strong></div>
+        <p class="muted">يمكن للطلاب رسم خريطة ذهنية بكتابة العقد وربطها بخطوط. الأدوات بسيطة: اضغط لإضافة عقدة، اسحب لعمل وصلات، احفظ الصورة لمشاركتها.</p>
+      </aside>
+    </div>
+  `;
+
+  const canvas = document.getElementById('drawCanvas');
+  const ctx = canvas.getContext('2d');
+  function resizeCanvas(){ canvas.width = canvas.clientWidth * devicePixelRatio; canvas.height = canvas.clientHeight * devicePixelRatio; ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); redraw(); }
+  let nodes = []; // {x,y,r,text,connections:[]}
+  let dragging = null;
+  let linking = null;
+
+  function redraw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    // draw links
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#cfdfe2';
+    nodes.forEach(n=>{
+      n.connections.forEach(cid=>{
+        const t = nodes.find(x=>x.id===cid);
+        if(!t) return;
+        ctx.beginPath();
+        ctx.moveTo(n.x, n.y);
+        ctx.lineTo(t.x, t.y);
+        ctx.stroke();
+      });
+    });
+    // draw nodes
+    nodes.forEach(n=>{
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#1f7a8c';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#333';
+      ctx.font = '14px system-ui';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const lines = wrapText(ctx, n.text || 'نقطة', n.r*2 - 8);
+      for(let i=0;i<lines.length;i++){
+        ctx.fillText(lines[i], n.x, n.y - (lines.length-1)*8 + i*16);
+      }
+    });
+  }
+  function wrapText(ctx, text, maxWidth){
+    const words = text.split(' ');
+    const lines = [];
+    let line = '';
+    for(const w of words){
+      const test = line ? line + ' ' + w : w;
+      if(ctx.measureText(test).width > maxWidth){
+        lines.push(line);
+        line = w;
+      } else line = test;
+    }
+    if(line) lines.push(line);
+    return lines;
+  }
+
+  function addNodeAt(x,y){
+    const id = 'n'+Math.random().toString(36).slice(2,8);
+    nodes.push({id, x, y, r:40, text:'نقطة', connections:[]});
+    redraw();
+    // allow immediate label edit via prompt
+    setTimeout(()=> {
+      const t = prompt('اكتب نص العقدة (أو اتركها):','نقطة');
+      if(t!==null) nodes.find(n=>n.id===id).text = t;
+      redraw();
+    },10);
+  }
+
+  canvas.addEventListener('pointerdown',(ev)=>{
+    const rect = canvas.getBoundingClientRect();
+    const x = (ev.clientX - rect.left);
+    const y = (ev.clientY - rect.top);
+    // check if clicked an existing node
+    const hit = nodes.find(n=> Math.hypot(n.x - x, n.y - y) <= n.r);
+    if(hit){
+      dragging = hit;
+      dragging.offsetX = x - hit.x;
+      dragging.offsetY = y - hit.y;
+    } else {
+      addNodeAt(x,y);
+    }
+  });
+  canvas.addEventListener('pointermove',(ev)=>{
+    if(!dragging) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (ev.clientX - rect.left);
+    const y = (ev.clientY - rect.top);
+    dragging.x = x - dragging.offsetX;
+    dragging.y = y - dragging.offsetY;
+    redraw();
+  });
+  canvas.addEventListener('pointerup',(ev)=>{ dragging = null; });
+
+  // double-click to connect nodes
+  canvas.addEventListener('dblclick',(ev)=>{
+    const rect = canvas.getBoundingClientRect();
+    const x = (ev.clientX - rect.left);
+    const y = (ev.clientY - rect.top);
+    const hit = nodes.find(n=> Math.hypot(n.x - x, n.y - y) <= n.r);
+    if(!hit) return;
+    if(!linking){ linking = hit; alert('اختر العقدة الأخرى لعمل وصلة (انقر مرتين)'); }
+    else {
+      if(linking.id !== hit.id){
+        if(!linking.connections.includes(hit.id)) linking.connections.push(hit.id);
+        if(!hit.connections.includes(linking.id)) hit.connections.push(linking.id);
+      }
+      linking = null;
+      redraw();
+    }
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  document.getElementById('clearCanvas').onclick = ()=> { nodes = []; redraw(); };
+  document.getElementById('addNode').onclick = ()=> {
+    addNodeAt(120 + Math.random()*300, 80 + Math.random()*200);
+  };
+  document.getElementById('exportPNG').onclick = ()=>{
+    const dataURL = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = dataURL;
+    a.download = 'خريطة-ذهنية.png';
+    a.click();
+  };
+}
+
+/* ---------- Activity 3: تسجيل صوتي ---------- */
+function activityRecord(){
+  modalTitle.textContent='تسجيل صوتي';
+  modalSubtitle.textContent='سجّل ملاحظة صوتية قصيرة — ثم نزّل الملف أو استمع إليه.';
+  modalContent.innerHTML = `
+    <div class="activity-row">
+      <div>
+        <div class="toolbar">
+          <button class="btn small" id="startRec">بدء التسجيل</button>
+          <button class="ghost small" id="stopRec">إيقاف</button>
+          <span class="muted">الحالة: <span id="recState">جاهز</span></span>
+        </div>
+        <div style="margin-top:8px">
+          <audio id="player" controls style="width:100%"></audio>
+          <div class="uploads-list" id="recList"></div>
+        </div>
+      </div>
+      <aside class="panel">
+        <div><strong>إرشادات</strong></div>
+        <p class="muted">اطلب من الطالب تسجيل فكرة سريعة، عرض، أو قراءة فقرة قصيرة. مدة التسجيل تعتمد على المتصفح وإعدادات الجهاز.</p>
+      </aside>
+    </div>
+  `;
+
+  const startBtn = document.getElementById('startRec');
+  const stopBtn = document.getElementById('stopRec');
+  const recState = document.getElementById('recState');
+  const player = document.getElementById('player');
+  const recList = document.getElementById('recList');
+
+  let mediaRecorder, chunks = [];
+
+  startBtn.onclick = async ()=>{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return alert('الميكروفون غير مدعوم في متصفحك.');
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+      mediaRecorder = new MediaRecorder(stream);
+      chunks = [];
+      mediaRecorder.ondataavailable = e=> chunks.push(e.data);
+      mediaRecorder.onstop = e=>{
+        const blob = new Blob(chunks, { type: 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        const audio = document.createElement('audio');
+        audio.controls = true; audio.src = url;
+        const dl = document.createElement('a');
+        dl.href = url; dl.download = 'تسجيل-صوتي.webm'; dl.textContent = 'تحميل';
+        const div = document.createElement('div');
+        div.appendChild(audio); div.appendChild(document.createTextNode(' ')); div.appendChild(dl);
+        recList.prepend(div);
+        player.src = url; recState.textContent = 'انتهى - جاهز';
+      };
+      mediaRecorder.start();
+      recState.textContent = 'جارٍ التسجيل...';
+    }catch(err){
+      alert('خطأ في الوصول إلى الميكروفون: '+err.message);
+    }
+  };
+  stopBtn.onclick = ()=>{
+    if(mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  };
+}
+
+/* ---------- Activity 4: رفع ملفات ---------- */
+function activityUpload(){
+  modalTitle.textContent='رفع ملف / تسليم';
+  modalSubtitle.textContent='ارفع ملفات كواجب أو وصلها مع ملاحظات قصيرة.';
+  modalContent.innerHTML = `
+    <div class="activity-row">
+      <div>
+        <div class="toolbar">
+          <input type="file" id="fileInput" multiple />
+          <button class="btn small" id="uploadBtn">إضافة إلى القائمة</button>
+        </div>
+        <div class="uploads-list" id="fileList"></div>
+      </div>
+      <aside class="panel">
+        <div><strong>إرشادات للمعلم</strong></div>
+        <p class="muted">الملفات التي يرفعها الطلاب تبقى محليًا على جهازهم عند استخدام هذا الملف محليًا - لتجميع تسليمات فعلية، سيحتاجون إلى رفع الملفات إلى منصة المدرسة أو إرسالها عبر البريد الإلكتروني.</p>
+      </aside>
+    </div>
+  `;
+
+  const fileInput = document.getElementById('fileInput');
+  const uploadBtn = document.getElementById('uploadBtn');
+  const fileList = document.getElementById('fileList');
+
+  uploadBtn.onclick = ()=>{
+    const files = fileInput.files;
+    if(!files.length) return alert('اختر ملفات أولًا.');
+    for(const f of files){
+      const div = document.createElement('div');
+      const a = document.createElement('a');
+      const url = URL.createObjectURL(f);
+      a.href = url; a.textContent = f.name; a.target = '_blank';
+      const size = document.createElement('span');
+      size.textContent = ' — ' + Math.round(f.size/1024) + ' KB';
+      const dl = document.createElement('a');
+      dl.href = url; dl.download = f.name; dl.textContent = ' تحميل';
+      div.appendChild(a); div.appendChild(size); div.appendChild(dl);
+      fileList.prepend(div);
+    }
+    fileInput.value = '';
+  };
+}
+
+/* ---------- Activity 5: صفحة للطباعة ---------- */
+function activityPrintable(){
+  modalTitle.textContent='صفحة جاهزة للطباعة';
+  modalSubtitle.textContent='انشئ صفحة نشاط قابلة للطباعة ثم اطبعها مباشرة.';
+  modalContent.innerHTML = `
+    <div>
+      <div class="toolbar">
+        <button class="btn small" id="fillTemplate">ادخل قالب جاهز</button>
+        <button class="btn small" id="printPage">عرض للطباعة</button>
+        <button class="ghost small" id="downloadHtml">تنزيل كملف HTML</button>
+      </div>
+      <div style="margin-top:10px">
+        <div id="printEditor" class="editable" contenteditable="true" dir="rtl" style="min-height:300px">
+<h2 style="text-align:center">نشاط للتمايز</h2>
+<p>اكتب عنوان النشاط هنا... ثم اكتب التعليمات للطالب.</p>
+<ul>
+<li>اختر ثلاث أنشطة من لوحة الخيارات.</li>
+<li>اعرض عملك أو حمّله للمعلم.</li>
+</ul>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('fillTemplate').onclick = ()=>{
+    document.getElementById('printEditor').innerHTML = `<h2 style="text-align:center">خريطة ذهنية - نشاط</h2>
+<p>الاسم: ____________________</p>
+<p>التعليمات: ارسم خريطتك الذهنية هنا أو اكتب نقاطك.</p>
+<div style="height:220px;border:1px dashed #ccc;border-radius:6px"></div>
+<p>ملاحظات المعلم: ____________________</p>`;
+  };
+  document.getElementById('printPage').onclick = ()=>{
+    const html = document.getElementById('printEditor').innerHTML;
+    const w = window.open('', '_blank');
+    const doc = `
+      <html dir="rtl"><head><meta charset="utf-8"><title>صفحة للطباعة</title>
+      <style>body{font-family:Arial,Segoe UI,system-ui;padding:20px}</style></head>
+      <body>${html}</body></html>`;
+    w.document.open();
+    w.document.write(doc);
+    w.document.close();
+    w.focus();
+    setTimeout(()=> w.print(),300);
+  };
+  document.getElementById('downloadHtml').onclick = ()=>{
+    const content = document.getElementById('printEditor').innerHTML;
+    const blob = new Blob([`<html dir="rtl"><head><meta charset="utf-8"><title>نشاط</title></head><body>${content}</body></html>`], {type:'text/html;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'صفحة-نشاط.html'; a.click();
+  };
+}
+
+/* ---------- Activity 6: Choice Board ---------- */
+function activityChoiceBoard(){
+  modalTitle.textContent='لوحة خيارات (اختر 3)';
+  modalSubtitle.textContent='اطلب من الطلاب اختيار 3 أنشطة من اللوحة وتنفيذها.';
+  modalContent.innerHTML = `
+    <div class="activity-row">
+      <div>
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>اختر 3 من الأنشطة التالية:</strong>
+            <button class="ghost small" id="resetChoices">إعادة</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px" id="choicesGrid">
+            <label style="display:block"><input type="checkbox" value="اكتب فقرة"> اكتب فقرة</label>
+            <label><input type="checkbox" value="ارسم خريطة"> ارسم خريطة</label>
+            <label><input type="checkbox" value="سجل ملاحظة"> سجّل ملاحظة صوتية</label>
+            <label><input type="checkbox" value="اصنع ملصق"> اصنع منشور/بوستر</label>
+            <label><input type="checkbox" value="ابحث عن مثال"> ابحث عن مثال إلكتروني</label>
+            <label><input type="checkbox" value="انشئ ملخص"> أنشئ ملخصًا مصغرًا</label>
+          </div>
+          <div style="margin-top:10px">
+            <button class="btn" id="confirmChoices">تأكيد الاختيارات</button>
+            <div id="selectedList" class="muted" style="margin-top:8px"></div>
+          </div>
+        </div>
+        <div style="margin-top:10px" class="muted">يمكن للمدرس تعديل هذه القائمة، وطلب تسليم 1-3 من المخرجات كواجب.</div>
+      </div>
+      <aside class="panel">
+        <strong>اقتراح تنفيذ</strong>
+        <p class="muted">اطلب من كل طالب تنفيذ ثلاث خانات من اللوحة: واحد بسيط (دعم)، واحد متوسط، واحد متقدم. شجع التنوّع في المخرجات (صوتي/رسمي/رسم).</p>
+      </aside>
+    </div>
+  `;
+
+  const confirmBtn = document.getElementById('confirmChoices');
+  const resetBtn = document.getElementById('resetChoices');
+  const selectedList = document.getElementById('selectedList');
+
+  confirmBtn.onclick = ()=> {
+    const checks = Array.from(document.querySelectorAll('#choicesGrid input[type=checkbox]')).filter(c=>c.checked).map(c=>c.value);
+    if(checks.length < 1) return alert('اختر نشاطًا واحدًا على الأقل.');
+    selectedList.textContent = 'الاختيارات: ' + checks.join(' — ');
+    if(checks.length >= 3) alert('ممتاز — الطالب اختار ' + checks.length + ' نشاطات.');
+    else alert('الطالب اختار ' + checks.length + ' نشاطات — يمكنك تحديد 3 كهدف.');
+  };
+  resetBtn.onclick = ()=> {
+    document.querySelectorAll('#choicesGrid input[type=checkbox]').forEach(c=>c.checked=false);
+    selectedList.textContent = '';
+  };
+}
+
+/* ---------- Close ---------- */
+function closeActivity(){
+  modalBack.style.display='none';
+  modalContent.innerHTML = '';
+  modalTitle.textContent = '';
+  modalSubtitle.textContent = '';
+}
+
+/* Prevent focus trap problems */
+document.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeActivity(); });
+
+</script>
+</body>
+</html>
